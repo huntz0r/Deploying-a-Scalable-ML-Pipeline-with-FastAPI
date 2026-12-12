@@ -127,7 +127,7 @@ def performance_on_categorical_slice(
         categorical_features=categorical_features,
         label=label,
         encoder=encoder,
-        lb=lb
+        lb=lb,
         training = False
     )
     # Predict and score on this slice

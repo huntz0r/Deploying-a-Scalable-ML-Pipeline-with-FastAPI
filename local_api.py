@@ -1,6 +1,4 @@
-import json
 import requests
-from main import app
 
 host = "http://127.0.0.1:8000"
 

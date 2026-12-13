@@ -2,6 +2,7 @@ import os
 
 import pandas as pd
 from fastapi import FastAPI
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from ml.data import apply_label, process_data
@@ -26,24 +27,25 @@ class Data(BaseModel):
     hours_per_week: int = Field(..., example=40, alias="hours-per-week")
     native_country: str = Field(..., example="United-States", alias="native-country")
 
-path = None # TODO: enter the path for the saved encoder 
+project_path = "."
+
+path = os.path.join(project_path, "model", "encoder.pkl") 
 encoder = load_model(path)
 
-path = None # TODO: enter the path for the saved model 
+path = os.path.join(project_path, "model", "model.pkl") 
 model = load_model(path)
 
-# TODO: create a RESTful API using FastAPI
-app = None # your code here
+# create a RESTful API using FastAPI
+app = FastAPI()
 
-# TODO: create a GET on the root giving a welcome message
-@app.get("/")
+# create a GET on the root giving a welcome message
+@app.get("/", response_class=PlainTextResponse)
 async def get_root():
     """ Say hello!"""
-    # your code here
-    pass
+    return "Welcome to FastAPI census data query."
 
 
-# TODO: create a POST on a different path that does model inference
+# create a POST on a different path that does model inference
 @app.post("/data/")
 async def post_inference(data: Data):
     # DO NOT MODIFY: turn the Pydantic model into a dict.
@@ -65,10 +67,12 @@ async def post_inference(data: Data):
         "native-country",
     ]
     data_processed, _, _, _ = process_data(
-        # your code here
-        # use data as data input
-        # use training = False
-        # do not need to pass lb as input
+        X=data,
+        categorical_features=cat_features,
+        label=None,
+        encoder=encoder,
+        training=False,
     )
-    _inference = None # your code here to predict the result using data_processed
+
+    _inference = model.predict(data_processed)
     return {"result": apply_label(_inference)}
